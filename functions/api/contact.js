@@ -37,7 +37,7 @@ export async function onRequestPost(context) {
       return new Response(JSON.stringify({ error: "Forbidden." }), { status: 403, headers });
     }
     // Honeypot ausgefuellt = Bot -> "Erfolg" zurueckgeben, aber nichts senden
-    if (data.website_hp) {
+    if (data.nicht_ausfuellen) {
       return new Response(JSON.stringify({ success: true }), { status: 200, headers });
     }
     const name = String(data.name || "").replace(/[\r\n]+/g, " ").trim().slice(0, 100);

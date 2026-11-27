@@ -272,8 +272,8 @@
       <form class="form-card" id="contactForm" novalidate>
         <!-- Honeypot: fuer Menschen unsichtbar, Bots fuellen es aus -> Server verwirft die Anfrage -->
         <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">
-          <label for="website_hp">Bitte leer lassen</label>
-          <input type="text" id="website_hp" name="website_hp" tabindex="-1" autocomplete="off">
+          <label for="nicht_ausfuellen">Bitte leer lassen</label>
+          <input type="text" id="nicht_ausfuellen" name="nicht_ausfuellen" tabindex="-1" autocomplete="off">
         </div>
         <div class="field">
           <label for="cf-name">Dein Name</label>
@@ -350,7 +350,7 @@
     fetch('/api/contact', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: name, email: email, message: message, website_hp: (document.getElementById('website_hp') || {}).value || '' })
+      body: JSON.stringify({ name: name, email: email, message: message, nicht_ausfuellen: (document.getElementById('nicht_ausfuellen') || {}).value || '' })
     })
     .then(function(res){
       if (!res.ok) throw new Error('HTTP ' + res.status);
