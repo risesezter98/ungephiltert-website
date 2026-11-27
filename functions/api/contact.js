@@ -12,19 +12,37 @@ const SENDER_EMAIL = "media@ungephiltert.de";  // Brevo-verifiziert (Philipp's M
 const OWNER_NAME = "Philipp";
 const SITE_NAME = "ungephiltert.";
 
+// Erlaubte Herkunft: nur die eigene Domain (+ Cloudflare-Vorschau) darf das Formular abschicken
+const ALLOWED_ORIGINS = ["https://ungephiltert.de", "https://www.ungephiltert.de"];
+function isAllowedOrigin(origin) {
+  if (!origin) return false;
+  if (ALLOWED_ORIGINS.includes(origin)) return true;
+  return /^https:\/\/([a-z0-9-]+\.)?ungephiltert-website\.pages\.dev$/.test(origin);
+}
+
 export async function onRequestPost(context) {
   const { request, env } = context;
 
   const headers = {
     "Content-Type": "application/json",
-    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Origin": isAllowedOrigin(context.request.headers.get("Origin")) ? context.request.headers.get("Origin") : ALLOWED_ORIGINS[0],
+    "Vary": "Origin",
   };
 
   try {
     const data = await request.json();
-    const name = (data.name || "").trim();
-    const email = (data.email || "").trim();
-    const message = (data.message || "").trim();
+
+    // Anfragen von fremden Seiten/Skripten ablehnen
+    if (!isAllowedOrigin(request.headers.get("Origin"))) {
+      return new Response(JSON.stringify({ error: "Forbidden." }), { status: 403, headers });
+    }
+    // Honeypot ausgefuellt = Bot -> "Erfolg" zurueckgeben, aber nichts senden
+    if (data.website_hp) {
+      return new Response(JSON.stringify({ success: true }), { status: 200, headers });
+    }
+    const name = String(data.name || "").replace(/[\r\n]+/g, " ").trim().slice(0, 100);
+    const email = String(data.email || "").trim().slice(0, 254);
+    const message = String(data.message || "").trim().slice(0, 5000);
 
     // Basis-Validierung
     if (!name || !email || !message) {
@@ -40,6 +58,10 @@ export async function onRequestPost(context) {
         JSON.stringify({ error: "Ungültige E-Mail-Adresse." }),
         { status: 400, headers }
       );
+    }
+    // Spam-Schutz: Links im Namen sind nie echt (typischer Missbrauch der Bestaetigungsmail)
+    if (/https?:|www\.|\.[a-z]{2,}\//i.test(name)) {
+      return new Response(JSON.stringify({ error: "Ungültiger Name." }), { status: 400, headers });
     }
 
     const BREVO_API_KEY = env.BREVO_API_KEY;
@@ -172,10 +194,11 @@ export async function onRequestPost(context) {
 }
 
 // CORS preflight
-export async function onRequestOptions() {
+export async function onRequestOptions({ request }) {
   return new Response(null, {
     headers: {
-      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Origin": isAllowedOrigin(request.headers.get("Origin")) ? request.headers.get("Origin") : ALLOWED_ORIGINS[0],
+      "Vary": "Origin",
       "Access-Control-Allow-Methods": "POST, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type",
     },

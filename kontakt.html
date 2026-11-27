@@ -270,6 +270,11 @@
       </div>
 
       <form class="form-card" id="contactForm" novalidate>
+        <!-- Honeypot: fuer Menschen unsichtbar, Bots fuellen es aus -> Server verwirft die Anfrage -->
+        <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">
+          <label for="website_hp">Bitte leer lassen</label>
+          <input type="text" id="website_hp" name="website_hp" tabindex="-1" autocomplete="off">
+        </div>
         <div class="field">
           <label for="cf-name">Dein Name</label>
           <input type="text" id="cf-name" name="name" placeholder="Vor- und Nachname" required>
@@ -345,7 +350,7 @@
     fetch('/api/contact', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: name, email: email, message: message })
+      body: JSON.stringify({ name: name, email: email, message: message, website_hp: (document.getElementById('website_hp') || {}).value || '' })
     })
     .then(function(res){
       if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -353,6 +358,8 @@
     })
     .then(function(data){
       if (data.success) {
+        // Umami-Ereignis: erfolgreiche Anfrage zaehlen (ohne Name/E-Mail)
+        try { if (window.umami) window.umami.track('Kontaktformular gesendet'); } catch (e) {}
         form.classList.add('hidden');
         successCard.classList.add('active');
         window.scrollTo({ top: 0, behavior: 'smooth' });
