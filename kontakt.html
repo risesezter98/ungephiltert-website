@@ -34,12 +34,8 @@
 
     /* Linke Spalte — Intro + Philipp-Bild */
     .intro { display: flex; flex-direction: column; gap: 32px; }
-    .intro__label {
-      display: inline-flex; align-items: center; gap: 12px;
-      font-size: 11px; font-weight: 800; letter-spacing: .22em;
-      text-transform: uppercase; color: #E8652B; width: fit-content;
-    }
-    .intro__label::before { content:''; display:inline-block; width:32px; height:2px; background:#E8652B; }
+    /* Seiten-Label wie Impressum/Datenschutz: volles Orange, weisse Schrift */
+    .intro__label { display: inline-block; width: fit-content; font-size: 13px; font-weight: 700; color: #fff; padding: 5px 14px; background: #E8652B; border-radius: 50px; }
     .intro h1 {
       font-size: clamp(38px, 4.6vw, 56px); font-weight: 800;
       line-height: 1.05; letter-spacing: -.03em; color:#1a1a1a;
@@ -84,10 +80,7 @@
       border-radius: 16px; max-width: 400px;
       box-shadow: 0 2px 16px rgba(0,0,0,.03);
     }
-    .intro__alt-label {
-      font-size: 11px; font-weight: 800; letter-spacing: .18em;
-      text-transform: uppercase; color: #999;
-    }
+    .intro__alt-label { font-size: 14px; font-weight: 700; color: #1a1a1a; }
     .intro__alt-link {
       display: inline-flex; align-items: center; gap: 12px;
       font-size: 17px; font-weight: 700; color: #1a1a1a;
@@ -100,10 +93,7 @@
     /* Rechte Spalte — Formular */
     .form-wrap { width: 100%; }
     .form-header { margin-bottom: 24px; }
-    .form-header__kicker {
-      font-size: 11px; font-weight: 800; letter-spacing: .18em;
-      text-transform: uppercase; color: #E8652B; margin-bottom: 10px;
-    }
+    .form-header__kicker { display: inline-block; width: fit-content; font-size: 13px; font-weight: 700; color: #fff; padding: 5px 14px; background: #E8652B; border-radius: 50px; margin-bottom: 12px; }
     .form-header h2 {
       font-size: 24px; font-weight: 800; letter-spacing: -.02em; color: #1a1a1a;
       margin-bottom: 8px;
